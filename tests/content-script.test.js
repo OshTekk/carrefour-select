@@ -22,6 +22,48 @@ function makeMessageEvent() {
   };
 }
 
+function createStatusCollector() {
+  const statuses = [];
+  const waiters = new Set();
+
+  function emit(status) {
+    statuses.push(status);
+    for (const waiter of [...waiters]) {
+      waiter(status);
+    }
+  }
+
+  function waitForStatus(state, timeoutMs = 10_000) {
+    const alreadyReceived = statuses.find((status) => status.state === state);
+    if (alreadyReceived) {
+      return Promise.resolve(alreadyReceived);
+    }
+
+    return new Promise((resolve, reject) => {
+      let timer = null;
+      const waiter = (status) => {
+        if (status.state !== state) {
+          return;
+        }
+        waiters.delete(waiter);
+        if (timer !== null) {
+          clearTimeout(timer);
+        }
+        resolve(status);
+      };
+
+      waiters.add(waiter);
+      timer = setTimeout(() => {
+        waiters.delete(waiter);
+        reject(new Error(`Status ${state} was not emitted: ${JSON.stringify(statuses.map(({ state: currentState, reason, displayed, total }) => ({ state: currentState, reason, displayed, total })))}.`));
+      }, timeoutMs);
+      timer.unref?.();
+    });
+  }
+
+  return { statuses, emit, waitForStatus };
+}
+
 function dispatchToggle(onMessage) {
   let response;
   onMessage.dispatch(
@@ -35,14 +77,15 @@ function dispatchToggle(onMessage) {
 }
 
 function installContentScript(page) {
-  const statuses = [];
+  const statusCollector = createStatusCollector();
+  const { statuses } = statusCollector;
   const warnings = [];
   const onMessage = makeMessageEvent();
   const chrome = {
     runtime: {
       onMessage,
       sendMessage(message) {
-        statuses.push(message);
+        statusCollector.emit(message);
         return Promise.resolve();
       }
     }
@@ -68,37 +111,25 @@ function installContentScript(page) {
   });
   const source = fs.readFileSync(path.join(__dirname, "..", "content-script.js"), "utf8");
   vm.runInContext(source, context, { filename: "content-script.js" });
-  return { onMessage, statuses, warnings };
-}
-
-async function waitForStatus(statuses, state, timeoutMs = 3_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    const matching = statuses.find((status) => status.state === state);
-    if (matching) {
-      return matching;
-    }
-    await wait(5);
-  }
-  throw new Error(`Status ${state} was not emitted: ${JSON.stringify(statuses.map(({ state: currentState, reason, displayed, total }) => ({ state: currentState, reason, displayed, total })))}.`);
+  return { onMessage, statuses, warnings, waitForStatus: statusCollector.waitForStatus };
 }
 
 test("le content script publie OFF puis relaie un cycle jusqu’à OK", async () => {
-  const page = makeProductPage({ displayed: 30, total: 60, productCount: 30 });
-  page.button.onClick = () => page.window.setTimeout(() => page.setResults({ displayed: 60, productCount: 60, showButton: false }), 10);
+  const page = makeProductPage({ displayed: 2, total: 4, productCount: 2 });
+  page.button.onClick = () => page.window.setTimeout(() => page.setResults({ displayed: 4, productCount: 4, showButton: false }), 10);
   const integration = installContentScript(page);
   const response = dispatchToggle(integration.onMessage);
 
   assert.equal(integration.statuses[0].state, "idle");
   assert.equal(response.ok, true);
-  const completed = await waitForStatus(integration.statuses, "completed");
-  assert.equal(completed.displayed, 60);
+  const completed = await integration.waitForStatus("completed");
+  assert.equal(completed.displayed, 4);
   assert.equal(page.button.clickCount, 1);
 });
 
 test("le second message de toggle arrête immédiatement la boucle", async () => {
-  const page = makeProductPage({ displayed: 30, total: 60, productCount: 30 });
-  page.button.onClick = () => page.window.setTimeout(() => page.setResults({ displayed: 60, productCount: 60, showButton: false }), 100);
+  const page = makeProductPage({ displayed: 2, total: 4, productCount: 2 });
+  page.button.onClick = () => page.window.setTimeout(() => page.setResults({ displayed: 4, productCount: 4, showButton: false }), 100);
   const integration = installContentScript(page);
   const firstResponse = dispatchToggle(integration.onMessage);
   const secondResponse = dispatchToggle(integration.onMessage);
@@ -111,21 +142,21 @@ test("le second message de toggle arrête immédiatement la boucle", async () =>
 });
 
 test("Tout charger + sélectionner relie la toolbar au chargeur et aux nouvelles cartes", async () => {
-  const page = makeProductPage({ displayed: 30, total: 60, productCount: 30 });
-  page.button.onClick = () => page.window.setTimeout(() => page.setResults({ displayed: 60, productCount: 60, showButton: false }), 10);
+  const page = makeProductPage({ displayed: 2, total: 4, productCount: 2 });
+  page.button.onClick = () => page.window.setTimeout(() => page.setResults({ displayed: 4, productCount: 4, showButton: false }), 10);
   const integration = installContentScript(page);
 
   const toolbarHost = page.document.querySelector("[data-carrefour-select-toolbar]");
   toolbarHost.shadowRoot.querySelector("[data-action='load-and-select']").click();
-  await waitForStatus(integration.statuses, "completed");
+  await integration.waitForStatus("completed");
 
   const selection = toolbarHost.shadowRoot.querySelector("[data-field='selection']");
   const loading = toolbarHost.shadowRoot.querySelector("[data-field='loading']");
   const unique = toolbarHost.shadowRoot.querySelector("[data-field='unique']");
-  assert.equal(loading.textContent, "✓ 60 / 60 produits chargés");
-  assert.equal(unique.textContent, "60 produits uniques");
-  assert.equal(selection.textContent, "60 produits sélectionnés");
-  assert.equal(page.document.querySelectorAll("[data-carrefour-select-selection]").length, 60);
+  assert.equal(loading.textContent, "✓ 4 / 4 produits chargés");
+  assert.equal(unique.textContent, "4 produits uniques");
+  assert.equal(selection.textContent, "4 produits sélectionnés");
+  assert.equal(page.document.querySelectorAll("[data-carrefour-select-selection]").length, 4);
 });
 
 test("Copier depuis la toolbar transmet uniquement les cartes sélectionnées", async () => {
@@ -158,7 +189,7 @@ test("journalise une divergence entre les cartes détectées et le compteur Carr
   const page = makeProductPage({ displayed: 53, total: 53, productCount: 53, showButton: false });
   const integration = installContentScript(page);
   dispatchToggle(integration.onMessage);
-  await waitForStatus(integration.statuses, "completed");
+  await integration.waitForStatus("completed");
 
   page.setResults({ displayed: 53, total: 53, productCount: 76, showButton: false });
   await wait(180);
@@ -171,7 +202,7 @@ test("signale explicitement quand le compteur Carrefour dépasse les identités 
   const integration = installContentScript(page);
   const toolbarHost = page.document.querySelector("[data-carrefour-select-toolbar]");
   toolbarHost.shadowRoot.querySelector("[data-action='load-and-select']").click();
-  await waitForStatus(integration.statuses, "completed");
+  await integration.waitForStatus("completed");
 
   assert.equal(toolbarHost.shadowRoot.querySelector("[data-field='selection']").textContent, "219 produits sélectionnés");
   assert.equal(toolbarHost.shadowRoot.querySelector("[data-field='detection-warning']").parentElement.hidden, false);

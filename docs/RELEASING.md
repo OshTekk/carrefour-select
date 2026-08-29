@@ -1,6 +1,6 @@
 # Releasing Carrefour Select
 
-This project uses a source release with a reproducible runtime directory. The stable release line is `1.0.x`; the first public release is `v1.0.0`.
+This project uses a source release with a reproducible runtime directory. The current hardening release is `v1.0.1`; subsequent releases use the same process.
 
 ## Preconditions
 
@@ -18,6 +18,13 @@ npm run ci
 ```
 
 The commands validate JavaScript syntax, run the built-in test suite, scan for forbidden capabilities and personal paths, build `dist/carrefour-select/`, and verify its exact runtime allowlist.
+
+To create the deterministic archive locally after the build:
+
+```sh
+npm run archive -- dist/carrefour-select ../carrefour-select-v1.0.1.zip
+(cd .. && shasum -a 256 carrefour-select-v1.0.1.zip > carrefour-select-v1.0.1.zip.sha256)
+```
 
 ## Build contents
 
@@ -45,13 +52,13 @@ For a release from a clean `main` checkout:
 ```sh
 git diff --check
 git status --short
-git tag -a v1.0.0 -m "Carrefour Select v1.0.0"
+git tag -a vX.Y.Z -m "Carrefour Select vX.Y.Z"
 npm run build
 npm run verify:dist
 cd dist/carrefour-select
-zip -qr ../../../carrefour-select-v1.0.0.zip .
+zip -qr ../../../carrefour-select-vX.Y.Z.zip .
 cd ../..
-(cd .. && shasum -a 256 carrefour-select-v1.0.0.zip > carrefour-select-v1.0.0.zip.sha256)
+(cd .. && shasum -a 256 carrefour-select-vX.Y.Z.zip > carrefour-select-vX.Y.Z.zip.sha256)
 ```
 
 The GitHub release workflow performs the equivalent archive and checksum steps on a pushed `v*` tag. The zip has `manifest.json` at its root so it can be unzipped and loaded directly in `chrome://extensions`.

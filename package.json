@@ -1,13 +1,14 @@
 {
   "name": "carrefour-select",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Chrome MV3 extension to load, select and export unique Carrefour search products locally.",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check core.js && node --check product-tools.js && node --check toolbar.js && node --check content-script.js && node --check service-worker.js",
+    "check": "node --check core.js && node --check product-tools.js && node --check toolbar.js && node --check content-script.js && node --check service-worker.js && node --check scripts/audit-static.mjs && node --check scripts/build-release.mjs && node --check scripts/create-release-archive.mjs && node --check scripts/verify-dist.mjs",
     "audit": "node scripts/audit-static.mjs",
     "build": "node scripts/build-release.mjs",
+    "archive": "node scripts/create-release-archive.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
     "ci": "npm run check && npm test && npm run audit && npm run build && npm run verify:dist"
   }

@@ -25,7 +25,7 @@ Carrefour can expose only part of a search initially. Carrefour Select replaces 
 
 ### From a release archive
 
-1. Download the `carrefour-select-v1.0.0.zip` release archive.
+1. Download the latest `carrefour-select-v1.0.1.zip` release archive.
 2. Unzip it into a local directory.
 3. Open `chrome://extensions` in Chrome.
 4. Enable **Developer mode**.

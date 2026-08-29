@@ -5,6 +5,19 @@ All notable changes to Carrefour Select are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-08-29
+
+### Fixed
+
+- Stabilized the content-script integration tests on slower CI runners by using small orchestration fixtures and event-driven status waiters.
+
+### Changed
+
+- Updated the official GitHub Actions to their current major versions and moved CodeQL to v4.
+- Switched the release workflow to Node.js 24 and made release notes resolve from the tag, with generated notes as a fallback.
+- Made the release ZIP deterministic with a dependency-free, sorted, fixed-metadata ZIP writer.
+- Added repository homepage metadata and completed the public repository hardening checks.
+
 ## [1.0.0] - 2026-08-29
 
 ### Added

@@ -25,7 +25,7 @@ Carrefour n’affiche parfois qu’une partie d’une recherche au départ. Carr
 
 ### Depuis une archive de release
 
-1. Télécharger l’archive `carrefour-select-v1.0.0.zip`.
+1. Télécharger la dernière archive `carrefour-select-v1.0.1.zip`.
 2. La décompresser dans un dossier local.
 3. Ouvrir `chrome://extensions` dans Chrome.
 4. Activer le **Mode développeur**.

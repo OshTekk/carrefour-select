@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Carrefour Select",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "homepage_url": "https://github.com/OshTekk/carrefour-select",
   "description": "Load, select and export unique Carrefour search products locally, with no telemetry.",
   "action": {
     "default_title": "Carrefour Select — Inactif",

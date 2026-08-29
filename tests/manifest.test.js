@@ -7,15 +7,16 @@ const path = require("node:path");
 
 const projectRoot = path.resolve(__dirname, "..");
 
-test("les métadonnées publiques sont stables en 1.0.0", () => {
+test("les métadonnées publiques sont stables en 1.0.1", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8"));
   const packageJson = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
 
   assert.equal(manifest.name, "Carrefour Select");
   assert.equal(packageJson.name, "carrefour-select");
-  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.version, "1.0.1");
   assert.equal(packageJson.version, manifest.version);
   assert.equal(packageJson.private, true);
+  assert.equal(manifest.homepage_url, "https://github.com/OshTekk/carrefour-select");
 });
 
 test("manifest.json est MV3, limité à Carrefour et sans permission superflue", () => {
@@ -45,7 +46,7 @@ test("tous les fichiers déclarés par le manifeste existent", () => {
 
 test("les scripts de développement exposent les contrôles de release attendus", () => {
   const packageJson = JSON.parse(fs.readFileSync(path.join(projectRoot, "package.json"), "utf8"));
-  for (const scriptName of ["test", "check", "audit", "build", "verify:dist", "ci"]) {
+  for (const scriptName of ["test", "check", "audit", "build", "archive", "verify:dist", "ci"]) {
     assert.equal(typeof packageJson.scripts[scriptName], "string", `Script absent : ${scriptName}`);
   }
 });

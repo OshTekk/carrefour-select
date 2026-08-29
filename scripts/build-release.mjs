@@ -52,8 +52,8 @@ async function walk(directory, relativeDirectory = "") {
 async function main() {
   const manifest = JSON.parse(await readFile(path.join(projectRoot, "manifest.json"), "utf8"));
   const packageJson = JSON.parse(await readFile(path.join(projectRoot, "package.json"), "utf8"));
-  if (manifest.version !== packageJson.version || manifest.version !== "1.0.0") {
-    fail("Manifest/package versions must agree at 1.0.0 before building.");
+  if (manifest.version !== packageJson.version) {
+    fail("Manifest/package versions must agree before building.");
   }
   if (manifest.manifest_version !== 3 || "permissions" in manifest || "host_permissions" in manifest) {
     fail("The release manifest is not a minimal MV3 manifest.");

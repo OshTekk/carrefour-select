@@ -105,8 +105,8 @@ async function main() {
   if (manifest.name !== "Carrefour Select" || packageJson.name !== "carrefour-select") {
     fail("Public extension/package names are not normalized to Carrefour Select.");
   }
-  if (manifest.version !== "1.0.0" || packageJson.version !== manifest.version) {
-    fail("Manifest and package versions must both be 1.0.0.");
+  if (packageJson.version !== manifest.version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(manifest.version)) {
+    fail("Manifest and package versions must agree and use a semantic version.");
   }
   if ("permissions" in manifest || "host_permissions" in manifest) {
     fail("No runtime permissions are allowed in the public manifest.");

@@ -3,7 +3,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
 const projectRoot = path.resolve(__dirname, "..");
@@ -55,6 +57,41 @@ test("le build produit exactement un package Chrome minimal", () => {
   assert.deepEqual(listFiles(distRoot).sort(), runtimeFiles.sort());
   for (const forbidden of ["tests", "docs", ".github", "README.md", "LICENSE", "package.json"]) {
     assert.equal(fs.existsSync(path.join(distRoot, forbidden)), false, `Fichier dev présent dans dist : ${forbidden}`);
+  }
+});
+
+test("le writer ZIP produit le même octet depuis deux répertoires temporaires", () => {
+  const buildScript = path.join(projectRoot, "scripts", "build-release.mjs");
+  const archiveScript = path.join(projectRoot, "scripts", "create-release-archive.mjs");
+  const buildResult = spawnSync(process.execPath, [buildScript], {
+    cwd: projectRoot,
+    encoding: "utf8"
+  });
+  assert.equal(buildResult.status, 0, `${buildResult.stdout}\n${buildResult.stderr}`);
+
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "carrefour-select-archive-"));
+  try {
+    const sourceA = path.join(temporaryRoot, "source-a");
+    const sourceB = path.join(temporaryRoot, "source-b");
+    const archiveA = path.join(temporaryRoot, "archive-a.zip");
+    const archiveB = path.join(temporaryRoot, "archive-b.zip");
+    const distRoot = path.join(projectRoot, "dist", "carrefour-select");
+    fs.cpSync(distRoot, sourceA, { recursive: true });
+    fs.cpSync(distRoot, sourceB, { recursive: true });
+
+    for (const [source, output] of [[sourceA, archiveA], [sourceB, archiveB]]) {
+      const result = spawnSync(process.execPath, [archiveScript, source, output], {
+        cwd: projectRoot,
+        encoding: "utf8"
+      });
+      assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    }
+
+    const hash = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+    assert.equal(hash(archiveA), hash(archiveB));
+    assert.deepEqual(fs.readFileSync(archiveA), fs.readFileSync(archiveB));
+  } finally {
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }
 });
 
