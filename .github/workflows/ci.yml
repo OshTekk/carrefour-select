@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate extension and release package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - name: Run unit and integration tests
+        run: npm test
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Run static security and hygiene audit
+        run: npm run audit
+      - name: Build the runtime package
+        run: npm run build
+      - name: Verify the runtime package
+        run: npm run verify:dist
+      - name: Upload the release-shaped package
+        uses: actions/upload-artifact@v4
+        with:
+          name: carrefour-select-runtime
+          path: dist/carrefour-select
+          if-no-files-found: error

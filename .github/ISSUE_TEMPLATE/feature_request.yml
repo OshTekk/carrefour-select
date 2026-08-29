@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a focused improvement that fits the project scope.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Carrefour Select intentionally avoids private APIs, tracking, broad permissions and CAPTCHA workarounds.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true

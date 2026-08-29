@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible behavior problem in Carrefour Select.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include cookies, account data, personal URLs, full page dumps or private Carrefour information.
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      placeholder: 1.0.0 or commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include the Carrefour page type, action taken and expected/observed result.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostics
+      description: Paste relevant console messages and counts only; remove personal or account data.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Chrome version, operating system and whether the unpacked or release package was used.

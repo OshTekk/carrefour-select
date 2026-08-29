@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Carrefour Select",
+  "version": "1.0.0",
+  "description": "Load, select and export unique Carrefour search products locally, with no telemetry.",
+  "action": {
+    "default_title": "Carrefour Select — Inactif",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.carrefour.fr/*"
+      ],
+      "js": [
+        "core.js",
+        "product-tools.js",
+        "toolbar.js",
+        "content-script.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
